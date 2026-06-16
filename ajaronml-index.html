@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agnieszka Jaron, PhD — Physics-Informed AI · Quantum ML · Founder</title>
+<meta name="description" content="Physicist, AI researcher, and founder. Physics-informed ML, quantum computing, scientific computing. SciCompQLab LLC. 100+ publications, h-index 27.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0b1120;
+    --navy-mid: #162035;
+    --navy-soft: #1e2d47;
+    --ink: #e8edf5;
+    --ink-mid: #9aabbf;
+    --ink-faint: #4a5e75;
+    --electric: #4fc3f7;
+    --electric-dim: #1a7fa8;
+    --gold: #d4a847;
+    --rule: #1e3050;
+    --serif: 'EB Garamond', Georgia, serif;
+    --sans: 'Inter', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', 'Fira Code', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--navy); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.7; font-weight: 300; overflow-x: hidden; }
+
+  #wave-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.15; }
+
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(11,17,32,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--rule); padding: 0 2.5rem; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .nav-name { font-family: var(--serif); font-size: 17px; font-style: italic; color: var(--ink); text-decoration: none; }
+  .nav-links { display: flex; gap: 2.5rem; align-items: center; }
+  .nav-links a { font-size: 13px; font-weight: 400; color: var(--ink-mid); text-decoration: none; letter-spacing: 0.04em; transition: color .15s; }
+  .nav-links a:hover { color: var(--electric); }
+  .nav-cta { font-family: var(--mono) !important; font-size: 11px !important; letter-spacing: 0.1em !important; color: var(--electric) !important; border: 1px solid var(--electric-dim); padding: 6px 14px; transition: background .15s, color .15s !important; }
+  .nav-cta:hover { background: var(--electric) !important; color: var(--navy) !important; }
+
+  .hero { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 9rem 2.5rem 7rem; }
+  .hero-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--electric); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
+  .hero-label::before { content: ''; display: inline-block; width: 32px; height: 1px; background: var(--electric); }
+  h1 { font-family: var(--serif); font-size: clamp(2.8rem, 6vw, 5rem); font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 2rem; }
+  h1 em { font-style: italic; color: var(--electric); }
+  .hero-sub { font-size: 17px; font-weight: 300; color: var(--ink-mid); max-width: 600px; line-height: 1.85; margin-bottom: 3rem; }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); background: var(--electric); padding: 12px 28px; text-decoration: none; transition: opacity .15s; display: inline-block; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-secondary { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mid); border: 1px solid var(--ink-faint); padding: 12px 28px; text-decoration: none; transition: border-color .15s, color .15s; display: inline-block; }
+  .btn-secondary:hover { border-color: var(--ink-mid); color: var(--ink); }
+
+  .creds { position: relative; z-index: 1; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--navy-mid); }
+  .creds-inner { max-width: 920px; margin: 0 auto; padding: 0 2.5rem; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .cred-item { padding: 2rem 2rem; border-right: 1px solid var(--rule); }
+  .cred-item:first-child { padding-left: 0; }
+  .cred-item:last-child { border-right: none; }
+  .cred-val { font-family: var(--serif); font-size: 2.4rem; font-weight: 500; color: var(--ink); line-height: 1; margin-bottom: 4px; }
+  .cred-val span { font-size: 1.6rem; color: var(--electric); }
+  .cred-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-faint); }
+
+  section { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 6rem 2.5rem; }
+  .section-eyebrow { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--electric); margin-bottom: 1rem; }
+  h2 { font-family: var(--serif); font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 400; color: var(--ink); margin-bottom: 2.5rem; line-height: 1.2; }
+  .full-divider { position: relative; z-index: 1; height: 1px; background: var(--rule); }
+  .divider-inner { max-width: 920px; margin: 0 auto; padding: 0 2.5rem; }
+
+  /* Category filter */
+  .cat-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 2rem; }
+  .cat-btn { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; padding: 6px 14px; border: 1px solid var(--rule); color: var(--ink-faint); background: transparent; cursor: pointer; transition: all .15s; }
+  .cat-btn:hover, .cat-btn.active { border-color: var(--electric); color: var(--electric); }
+
+  /* Project grid */
+  .project-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+  .project-card { background: var(--navy); padding: 2.2rem; text-decoration: none; display: block; transition: background .2s; position: relative; overflow: hidden; }
+  .project-card::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--electric); transition: width .3s ease; }
+  .project-card:hover { background: var(--navy-mid); }
+  .project-card:hover::after { width: 100%; }
+  .project-card.span2 { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; }
+  .feat-text { padding: 2.2rem; }
+  .feat-demo { border-left: 1px solid var(--rule); background: var(--navy-soft); display: flex; align-items: center; justify-content: center; min-height: 200px; }
+  .project-tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--electric); margin-bottom: 0.75rem; display: block; }
+  .project-title { font-family: var(--serif); font-size: 1.35rem; font-weight: 400; color: var(--ink); margin-bottom: 0.6rem; line-height: 1.3; }
+  .project-desc { font-size: 13.5px; font-weight: 300; color: var(--ink-mid); line-height: 1.75; margin-bottom: 1.25rem; }
+  .tech-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; color: var(--ink-faint); border: 1px solid var(--rule); padding: 3px 7px; }
+  .tag-amber { border-color: #3d2e10; color: var(--gold); }
+  .year-badge { position: absolute; top: 1.4rem; right: 1.4rem; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; color: var(--ink-faint); border: 1px solid var(--rule); padding: 2px 8px; }
+
+  /* Research arc */
+  .research-list { display: flex; flex-direction: column; }
+  .research-item { display: grid; grid-template-columns: 80px 1fr; gap: 2rem; padding: 1.75rem 0; border-bottom: 1px solid var(--rule); }
+  .research-year { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--ink-faint); padding-top: 4px; }
+  .research-title { font-family: var(--serif); font-size: 1.1rem; color: var(--ink); margin-bottom: 3px; line-height: 1.35; }
+  .research-sub { font-size: 13px; color: var(--ink-faint); font-weight: 300; }
+
+  /* About */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+  .about-text p { color: var(--ink-mid); font-weight: 300; margin-bottom: 1.4rem; line-height: 1.85; }
+  .about-text p strong { color: var(--ink); font-weight: 400; }
+  .about-link { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--rule); padding: 0.85rem 0; text-decoration: none; color: var(--ink-mid); font-size: 14px; transition: color .15s; gap: 1rem; }
+  .about-link:hover { color: var(--electric); }
+  .about-link span:last-child { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--ink-faint); flex-shrink: 0; transition: color .15s; }
+  .about-link:hover span:last-child { color: var(--electric); }
+
+  footer { position: relative; z-index: 1; border-top: 1px solid var(--rule); padding: 3rem 2.5rem; max-width: 920px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .footer-name { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-faint); }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); text-decoration: none; transition: color .15s; }
+  .footer-links a:hover { color: var(--electric); }
+
+  #mini-canvas { width: 100%; height: 200px; }
+
+  @media (max-width: 740px) {
+    .creds-inner { grid-template-columns: repeat(2, 1fr); }
+    .cred-item:nth-child(2) { border-right: none; }
+    .project-grid { grid-template-columns: 1fr; }
+    .project-card.span2 { grid-column: span 1; grid-template-columns: 1fr; }
+    .feat-demo { border-left: none; border-top: 1px solid var(--rule); }
+    .about-grid { grid-template-columns: 1fr; }
+    .research-item { grid-template-columns: 60px 1fr; gap: 1rem; }
+    nav { padding: 0 1.25rem; }
+    .nav-links { gap: 1.25rem; }
+    .hero, section { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .hero { padding-top: 5rem; padding-bottom: 4rem; }
+    section { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { #wave-canvas { display: none; } }
+</style>
+</head>
+<body>
+
+<canvas id="wave-canvas" aria-hidden="true"></canvas>
+
+<nav>
+  <a class="nav-name" href="/">Agnieszka Jaron, PhD</a>
+  <div class="nav-links">
+    <a href="#projects">Projects</a>
+    <a href="#research">Research</a>
+    <a href="publications.html">Publications</a>
+    <a href="https://scicompqlab.com">QLab</a>
+    <a href="#contact" class="nav-cta">Contact</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <p class="hero-label">Physics-Informed AI &nbsp;·&nbsp; Quantum ML &nbsp;·&nbsp; Scientific Computing &nbsp;·&nbsp; Agentic AI &nbsp;·&nbsp; Data &amp; MLOps</p>
+  <h1>Where <em>physics</em><br>meets production<br>machine learning.</h1>
+  <p class="hero-sub">I build AI systems that understand the equations governing them — from quantum wavefunctions and molecular dynamics to electromagnetic fields and global supply chains. Theoretical physicist, computational scientist, AI engineer, and founder of SciCompQLab LLC.</p>
+  <div class="hero-actions">
+    <a href="#projects" class="btn-primary">Explore projects</a>
+    <a href="/pinn" class="btn-secondary">See live PINN demo ↗</a>
+  </div>
+</div>
+
+<!-- Credentials bar -->
+<div class="creds">
+  <div class="creds-inner">
+    <div class="cred-item">
+      <div class="cred-val">100<span>+</span></div>
+      <div class="cred-label">Publications</div>
+    </div>
+    <div class="cred-item">
+      <div class="cred-val">h&thinsp;<span>29</span></div>
+      <div class="cred-label">h-index</div>
+    </div>
+    <div class="cred-item">
+      <div class="cred-val">6,200<span>+</span></div>
+      <div class="cred-label">Citations</div>
+    </div>
+    <div class="cred-item">
+      <div class="cred-val">$2M<span>+</span></div>
+      <div class="cred-label">Research funding</div>
+    </div>
+  </div>
+</div>
+
+<!-- Open to work banner -->
+<div style="position:relative;z-index:1;background:linear-gradient(90deg,#0d1f12 0%,#0b1a2e 100%);border-bottom:1px solid #1a3d20;">
+  <div style="max-width:920px;margin:0 auto;padding:1.1rem 2.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4caf82;box-shadow:0 0 8px #4caf8280;flex-shrink:0;animation:pulse-dot 2s infinite;"></span>
+      <span style="font-family:var(--mono);font-size:12px;letter-spacing:0.08em;color:#c8eedd;">Open to new opportunities</span>
+      <span style="font-size:13px;color:var(--ink-mid);font-weight:300;">— Physics-Informed AI/ML roles &nbsp;·&nbsp; AI/ML Engineer &nbsp;·&nbsp; Agentic AI Engineer &nbsp;·&nbsp; AI Strategist</span>
+    </div>
+    <a href="#contact" style="font-family:var(--mono);font-size:11px;letter-spacing:0.1em;color:#4caf82;border:1px solid #1a5e38;padding:6px 16px;text-decoration:none;transition:background .15s;" onmouseover="this.style.background='rgba(76,175,130,0.1)'" onmouseout="this.style.background='transparent'">Get in touch ↓</a>
+  </div>
+</div>
+<style>@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:0.4}}</style>
+
+<!-- Projects -->
+<section id="projects">
+  <p class="section-eyebrow">Selected work</p>
+  <h2>Projects</h2>
+
+  <div class="cat-filters">
+    <button class="cat-btn active" onclick="filterCards('all',this)">All</button>
+    <button class="cat-btn" onclick="filterCards('physics',this)">Physics AI</button>
+    <button class="cat-btn" onclick="filterCards('agent',this)">Agents &amp; LLM</button>
+    <button class="cat-btn" onclick="filterCards('tool',this)">Tools &amp; Apps</button>
+    <button class="cat-btn" onclick="filterCards('data',this)">Data &amp; MLOps</button>
+    <button class="cat-btn" onclick="filterCards('patent',this)">IP &amp; Patents</button>
+    <button class="cat-btn" onclick="filterCards('journal',this)">Journal &amp; Publishing</button>
+  </div>
+
+  <div class="project-grid" id="project-grid">
+
+    <!-- PINN — featured, spans full row -->
+    <div class="project-card span2" data-cat="physics">
+      <div class="feat-text">
+        <span class="year-badge">2024–25</span>
+      <span class="project-tag">Centerpiece · Physics-Informed ML</span>
+        <div class="project-title">PINN Solvers in Production</div>
+        <p class="project-desc">Production-grade REST API and Python SDK for neural-network PDE solvers — 1D Time-Dependent Schrödinger Equation (4 potentials) and 2D Maxwell/Helmholtz EM waveguide (TM modes). Benchmark: TM₁₁ L2 error 3.8% in ~5 s on CPU. CI via GitHub Actions; deployed on Railway + HuggingFace Spaces.</p>
+        <div class="tech-tags">
+          <span class="tag">PyTorch</span><span class="tag">FastAPI</span><span class="tag">Docker</span><span class="tag">Railway</span><span class="tag">Schrödinger TDSE</span><span class="tag">Maxwell TM</span><span class="tag">HuggingFace</span><span class="tag">GitHub Actions CI</span>
+        </div>
+        <div style="margin-top:1.25rem;display:flex;gap:.75rem;flex-wrap:wrap">
+          <a href="/pinn" class="btn-primary" style="font-size:11px;padding:9px 20px">Read write-up</a>
+          <a href="https://pinn-api.railway.app/docs" class="btn-secondary" style="font-size:11px;padding:9px 20px" target="_blank">API docs ↗</a>
+          <a href="https://huggingface.co/spaces/ajaron/physics-pinn-serve" class="btn-secondary" style="font-size:11px;padding:9px 20px" target="_blank">Gradio UI ↗</a>
+        </div>
+      </div>
+      <div class="feat-demo">
+        <canvas id="mini-canvas" aria-label="Live |ψ(x,t)|² heatmap"></canvas>
+      </div>
+    </div>
+
+    <!-- PINN Research Notebooks -->
+    <a href="https://github.com/agaajaron/pinn-research" target="_blank" class="project-card" data-cat="physics">
+      <span class="year-badge">2024–25</span>
+      <span class="project-tag">Research Notebooks · Quantum · EM · JAX · PyTorch</span>
+      <div class="project-title">PINN Solver Research Notebooks</div>
+      <p class="project-desc">Five research notebooks and one JAX implementation underlying the production solvers. Schrödinger TISE: harmonic oscillator (n=0–3, energies exact to machine precision), infinite square well, and TDSE real/imag split — with SIREN and Fourier-feature MLP architectures. Rayleigh-Ritz variational PINN with Gram-Schmidt orthogonalisation for excited states. Maxwell: 2D PEC cavity Helmholtz vs analytic eigenvalues, 1D time-domain PINN benchmarked against FDTD (Yee scheme). Extended Maxwell: inhomogeneous dielectric cavity, waveguide dispersion (solve for β²), absorbing boundaries (sponge/PML + Mur ABC). JAX TDSE for double well + Gaussian laser pulse with from-scratch Adam optimizer and vmap-compiled training loop.</p>
+      <div class="tech-tags"><span class="tag">JAX / vmap</span><span class="tag">PyTorch</span><span class="tag">SIREN</span><span class="tag">Rayleigh-Ritz</span><span class="tag">Gram-Schmidt</span><span class="tag">FDTD (Yee)</span><span class="tag">Helmholtz</span><span class="tag">PML / Mur ABC</span></div>
+    </a>
+
+    <!-- EP Waveguide Inverse Design -->
+    <a href="https://github.com/agaajaron/ep-waveguide-pipeline" target="_blank" class="project-card" data-cat="physics">
+      <span class="year-badge">2026</span>
+      <span class="project-tag">Non-Hermitian Physics · AR/VR · Inverse Design · <span style="color:var(--gold)">USPTO candidate</span></span>
+      <div class="project-title">EP-Enhanced AR/VR Waveguide Inverse Design</div>
+      <p class="project-desc">6-stage PINN pipeline for AR/VR waveguide grating optimisation using exceptional point (EP) physics in non-Hermitian coupled-mode theory. Multi-layer stacked gratings (N=3) are parametrised via sigmoid-rescaled design vectors; a differentiable RCWA/TMM forward solver computes diffraction efficiency; the non-Hermitian CMT stage builds the N×N Hamiltonian and drives eigenvalues toward coalescence (EP condition: ∏(λᵢ−λⱼ)² → 0, sensitivity scales as ε^(1/N)). A deep residual PINN surrogate replaces the expensive RCWA call during gradient-based inverse design. Three-phase curriculum: surrogate pre-training → EP proximity activation → FOM maximisation.</p>
+      <div class="tech-tags"><span class="tag">JAX / Flax / Optax</span><span class="tag">Non-Hermitian CMT</span><span class="tag">Exceptional points</span><span class="tag">RCWA / TMM</span><span class="tag">PINN surrogate</span><span class="tag">AR/VR optics</span></div>
+    </a>
+
+    <!-- AgentForge -->
+    <a href="https://github.com/agaajaron/agentforge" target="_blank" class="project-card" data-cat="agent">
+      <span class="year-badge">2024–25</span>
+      <span class="project-tag">Agentic Coding · LangGraph · Human-in-the-Loop</span>
+      <div class="project-title">AgentForge — Agentic Coding System</div>
+      <p class="project-desc">LangGraph multi-agent coding pipeline with five specialist nodes: Planner decomposes intent into a typed task graph; Coder implements each task with sandboxed file I/O and git ops (Claude Opus); Tester runs pytest and captures structured results; Security audits for critical findings; Reviewer synthesises all signals into a final verdict. LangGraph interrupt pauses execution for human approval before irreversible actions. FastAPI SSE layer streams node-complete events to the UI. Full Pydantic state model with append-only audit trace.</p>
+      <div class="tech-tags"><span class="tag">LangGraph</span><span class="tag">Claude Opus / Sonnet</span><span class="tag">FastAPI SSE</span><span class="tag">Pydantic</span><span class="tag">Human-in-the-loop</span><span class="tag">Sandboxed exec</span></div>
+    </a>
+
+    <!-- Quantum AI -->
+    <a href="/projects/quantum-ai" class="project-card" data-cat="physics">
+      <span class="year-badge">2024–25</span>
+      <span class="project-tag">Quantum ML</span>
+      <div class="project-title">Quantum AI Projects</div>
+      <p class="project-desc">PI-NQEC neural decoder under Lindblad constraints (JAX/Flax/PennyLane). QFI-guided VQA optimizer. AR/VR waveguide inverse design with non-Hermitian exceptional points — see dedicated EP Waveguide card for the full pipeline implementation.</p>
+      <div class="tech-tags"><span class="tag">JAX</span><span class="tag">PennyLane</span><span class="tag">Flax</span><span class="tag">QFI VQA</span><span class="tag">Lindblad</span></div>
+    </a>
+
+    <!-- SurrogateOS -->
+    <a href="/projects/surrogate-os" class="project-card" data-cat="physics">
+      <span class="year-badge">2026</span>
+      <span class="project-tag">SciCompQLab · Platform</span>
+      <div class="project-title">SurrogateOS</div>
+      <p class="project-desc">Scientific surrogate modeling platform targeting the NVIDIA PhysicsNeMo ecosystem. QuantumNeMo and WaveNeMo extensions replace expensive FEA/CFD runs with real-time PINN inference.</p>
+      <div class="tech-tags"><span class="tag">NVIDIA PhysicsNeMo</span><span class="tag">QuantumNeMo</span><span class="tag">WaveNeMo</span><span class="tag">Surrogate FEA</span></div>
+    </a>
+
+    <!-- FI-RAG -->
+    <a href="/projects/fi-rag" class="project-card" data-cat="agent">
+      <span class="year-badge">2025–26</span>
+      <span class="project-tag">LLM · Retrieval · arXiv preprint</span>
+      <div class="project-title">FI-RAG — Physics-Constrained RAG</div>
+      <p class="project-desc">Retrieval-augmented generation with hard physics constraints enforced on LLM outputs. Prevents physically inconsistent answers in scientific domain chatbots.</p>
+      <div class="tech-tags"><span class="tag">RAG</span><span class="tag">Physics constraints</span><span class="tag">Claude API</span><span class="tag">arXiv</span></div>
+    </a>
+
+    <!-- Job Hunt Agent -->
+    <a href="https://github.com/agaajaron/job-hunt-agent" target="_blank" class="project-card" data-cat="agent">
+      <span class="year-badge">2024</span>
+      <span class="project-tag">Agentic AI · LangGraph</span>
+      <div class="project-title">Job Hunt Agent</div>
+      <p class="project-desc">Three-agent LangGraph pipeline — Researcher discovers postings via Tavily, Evaluator scores each against your resume with Claude (0–100), Writer generates personalised cover notes, email subjects, and LinkedIn tweaks. Zero human intervention.</p>
+      <div class="tech-tags"><span class="tag">LangGraph</span><span class="tag">Claude API</span><span class="tag">Tavily</span><span class="tag">Python</span><span class="tag">Pydantic</span></div>
+    </a>
+
+    <!-- Multi-Model Router -->
+    <a href="https://github.com/agaajaron/nexus-router" target="_blank" class="project-card" data-cat="agent">
+      <span class="year-badge">2024</span>
+      <span class="project-tag">LLM Infra · Firebase Auth</span>
+      <div class="project-title">Nexus — Multi-Model Router</div>
+      <p class="project-desc">Browser-based routing layer that dispatches prompts across Claude, GPT-4, and Gemini with Google SSO auth. Tracks per-model cost, latency, and quality side-by-side in a unified chat UI.</p>
+      <div class="tech-tags"><span class="tag">Claude</span><span class="tag">GPT-4</span><span class="tag">Gemini</span><span class="tag">Firebase</span><span class="tag">Geist Mono</span></div>
+    </a>
+
+    <!-- Supply Chain Crisis Predictor -->
+    <a href="https://github.com/agaajaron/supply-chain-intel" target="_blank" class="project-card" data-cat="data">
+      <span class="year-badge">2025</span>
+      <span class="project-tag">Full-Stack · Risk Intelligence</span>
+      <div class="project-title">Supply Chain Crisis Predictor</div>
+      <p class="project-desc">Full-stack TypeScript application: Express 5 API + React dashboard that aggregates global risk signals, generates AI crisis reports with fact-checking, predicts stock market impact by ticker, and surfaces trending regional disruptions.</p>
+      <div class="tech-tags"><span class="tag">TypeScript</span><span class="tag">Express 5</span><span class="tag">React</span><span class="tag">PostgreSQL</span><span class="tag">Drizzle ORM</span><span class="tag">Zod</span></div>
+    </a>
+
+    <!-- arXiv Dataset Generator -->
+    <a href="https://github.com/agaajaron/arxiv-dataset-gen" target="_blank" class="project-card" data-cat="data">
+      <span class="year-badge">2025</span>
+      <span class="project-tag">Data Engineering · Research</span>
+      <div class="project-title">arXiv Dataset Generator</div>
+      <p class="project-desc">Automated pipeline to curate high-quality RLHF training datasets from arXiv. Filters by field, date, citation count; generates structured preference pairs for LLM fine-tuning. Exports to XLSX.</p>
+      <div class="tech-tags"><span class="tag">arXiv API</span><span class="tag">RLHF</span><span class="tag">XLSX</span><span class="tag">JetBrains Mono UI</span></div>
+    </a>
+
+    <!-- Deal Digest -->
+    <a href="https://github.com/agaajaron/deal-digest" target="_blank" class="project-card" data-cat="agent">
+      <span class="year-badge">2026</span>
+      <span class="project-tag">Finance AI · Multi-Agent</span>
+      <div class="project-title">Deal Digest</div>
+      <p class="project-desc">Multi-agent investment diligence system covering Private Equity, Credit, Real Assets, and Venture. Six specialized agents per asset class — Deal Sourcer, Financial Analyst, Sector Intel, DD Orchestrator, Portfolio Fit, and Digest Writer — auto-generate IC memos with KPI scorecards.</p>
+      <div class="tech-tags"><span class="tag">Claude API</span><span class="tag">Multi-agent</span><span class="tag">PE / Credit / VC</span><span class="tag">IRR / MOIC</span></div>
+    </a>
+
+    <!-- ReproSim -->
+    <a href="https://github.com/agaajaron/reprosim" target="_blank" class="project-card" data-cat="physics">
+      <span class="year-badge">2024–25</span>
+      <span class="project-tag">Scientific Computing · Platform</span>
+      <div class="project-title">ReproSim</div>
+      <p class="project-desc">Reproducible scientific simulation platform: converts problem specifications into executable numerical workflows, orchestrates parameter sweeps on local/cloud/HPC, trains surrogate models with error estimates, and generates reproducibility packages.</p>
+      <div class="tech-tags"><span class="tag">HPC</span><span class="tag">Surrogate models</span><span class="tag">Convergence checks</span><span class="tag">Reproducibility</span></div>
+    </a>
+
+    <!-- Energy MLOps -->
+    <a href="https://github.com/agaajaron/energy-demand-forecast" target="_blank" class="project-card" data-cat="data">
+      <span class="year-badge">2022</span>
+      <span class="project-tag">MLOps · Production Engineering</span>
+      <div class="project-title">Energy Demand Forecasting</div>
+      <p class="project-desc">LSTM-based energy demand forecasting with a full production MLOps stack: AWS, Terraform IaC, CI/CD pipelines, and monitoring. End-to-end from raw sensor data to deployed model with drift detection.</p>
+      <div class="tech-tags"><span class="tag">AWS</span><span class="tag">Terraform</span><span class="tag">LSTM</span><span class="tag">CI/CD</span><span class="tag">Drift monitoring</span></div>
+    </a>
+
+    <!-- CareGraph -->
+    <a href="https://github.com/agaajaron/caregraph" target="_blank" class="project-card" data-cat="agent">
+      <span class="year-badge">2025</span>
+      <span class="project-tag">Healthcare AI · LlamaIndex · RAG</span>
+      <div class="project-title">CareGraph</div>
+      <p class="project-desc">Multi-agent healthcare RAG system built with LlamaIndex. Four specialist agents — Eligibility, PriorAuth, Provider, Summarizer — orchestrate hybrid retrieval over ICD-10/CPT codes, synthetic FHIR coverage, and plan policy docs. Outputs include explainable "Why Card" JSON. Prometheus metrics + Grafana dashboard auto-provisioned via Docker Compose.</p>
+      <div class="tech-tags"><span class="tag">LlamaIndex</span><span class="tag">LLaMA.cpp / GGUF</span><span class="tag">FHIR</span><span class="tag">ICD-10 / CPT</span><span class="tag">Streamlit</span><span class="tag">Prometheus</span><span class="tag">Grafana</span></div>
+    </a>
+
+    <!-- AI Tools & Experiments -->
+    <a href="https://github.com/agaajaron" target="_blank" class="project-card" data-cat="tool">
+      <span class="year-badge">2024–25</span>
+      <span class="project-tag">Claude API · Gemini API · Browser Tools</span>
+      <div class="project-title">AI Tools &amp; Experiments</div>
+      <p class="project-desc">Three single-purpose LLM-powered browser tools built as rapid experiments. Resume Builder: drag-and-select bullet composer with Claude-powered keyword density analysis and tailored cover letter generation. Patent Intelligence: side-by-side comparison engine scoring patents across Claim Breadth, Technical Novelty, Commercial Value, and Defensive Strength. DS Interview Practice: adaptive interview simulator generating ML, statistics, SQL, and case-study questions at configurable difficulty via Gemini or GPT-4 with structured evaluation.</p>
+      <div class="tech-tags"><span class="tag">Claude API</span><span class="tag">Gemini API</span><span class="tag">GPT-4</span><span class="tag">React</span><span class="tag">In-browser</span></div>
+    </a>
+
+    <!-- Signal Anomaly Workbench (Kalman filter app) -->
+    <!-- Signal Anomaly Workbench / Kalman -->
+    <a href="https://github.com/agaajaron/signal-anomaly-workbench" target="_blank" class="project-card" data-cat="physics">
+      <span class="year-badge">2026</span>
+      <span class="project-tag">Signal Processing · Kalman Filter · Interactive</span>
+      <div class="project-title">Signal Anomaly Workbench</div>
+      <p class="project-desc">Six-stage telemetry analysis pipeline — Ingest &amp; Normalise → Feature Extraction → Kalman Tracking → Anomaly Detection (σ-threshold) → Signal Clustering → Agent Orchestration. Visualises center frequency tracks, PDW tables, and cluster maps; generates an AI anomaly report via Claude. Live interactive demo.</p>
+      <div class="tech-tags"><span class="tag">Kalman filter</span><span class="tag">Isolation Forest</span><span class="tag">Claude API</span><span class="tag">Chart.js</span><span class="tag">RF telemetry</span></div>
+    </a>
+
+    <!-- StartupSignal / IdeaScout -->
+    <a href="https://github.com/agaajaron/ideascout" target="_blank" class="project-card" data-cat="agent">
+      <span class="year-badge">2026</span>
+      <span class="project-tag">NLP Product · 5-Agent Pipeline · Market Intel</span>
+      <div class="project-title">IdeaScout — StartupSignal</div>
+      <p class="project-desc">5-agent Claude pipeline for semantic startup validation. Keyword Signal Extractor parses semantic concepts, ICP profile, and Reddit search terms from the idea; Scout scans Reddit for real demand signals with full transparency; Failure Analyst cross-references Failory/startups.rip for similar failures and risk scores; Lead Hunter identifies warm ICP leads with engagement scores; Synthesis delivers a GO/NO-GO verdict with a 1–10 score and one concrete next action.</p>
+      <div class="tech-tags"><span class="tag">Claude API</span><span class="tag">5-agent</span><span class="tag">Semantic NLP</span><span class="tag">Reddit signals</span><span class="tag">ICP matching</span><span class="tag">Failure analysis</span></div>
+    </a>
+
+    <!-- Energy PINN Platform -->
+    <a href="https://github.com/agaajaron/energy-pinn-platform" target="_blank" class="project-card" data-cat="physics">
+      <span class="year-badge">2025</span>
+      <span class="project-tag">Physics-Informed ML · Energy Sector · FastAPI</span>
+      <div class="project-title">Energy PINN Platform</div>
+      <p class="project-desc">PINN platform targeting energy-sector applications with three physics problems: (1) Battery thermal estimator — 1D transient heat equation (ρc·∂T/∂t = k·∂²T/∂x² + q) with localised time-modulated heating; (2) Hydrogen storage — 1D diffusion + first-order kinetics (∂c/∂t = D·∂²c/∂x² − kc) with parameter inference for D and k from sparse measurements; (3) Solar IV hybrid surrogate — physics-regularised NN mapping (G, T, V) → I with monotonicity constraints. FastAPI REST API, Streamlit demo app, Docker deployment.</p>
+      <div class="tech-tags"><span class="tag">PyTorch</span><span class="tag">FastAPI</span><span class="tag">Streamlit</span><span class="tag">Docker</span><span class="tag">Heat equation</span><span class="tag">Parameter inference</span><span class="tag">Solar IV</span></div>
+    </a>
+
+    <!-- Conversation Copilot -->
+    <a href="https://github.com/agaajaron/conversation-copilot" target="_blank" class="project-card" data-cat="agent">
+      <span class="year-badge">2026</span>
+      <span class="project-tag">Agentic AI · Real-Time · Chrome Extension</span>
+      <div class="project-title">Conversation Copilot</div>
+      <p class="project-desc">Real-time agentic conversation assistant that listens to live speech via Web Speech API, identifies the single most important underlying topic in the room, and delivers expert commentary plus a working code snippet — not a summary, but a deeper angle or concrete implementation detail the speakers may not know. Built for multi-agentic AI / PropTech conversations; domain-agnostic by design. Gemini API backend, live cost tracking per call, Chrome widget deployment. Probing mode generates follow-up questions when conversation stalls.</p>
+      <div class="tech-tags"><span class="tag">Gemini API</span><span class="tag">Web Speech API</span><span class="tag">Chrome extension</span><span class="tag">Real-time</span><span class="tag">Multi-agent</span><span class="tag">LangGraph patterns</span></div>
+    </a>
+
+    <!-- VertexSciFM -->
+    <a href="https://github.com/agaajaron/vertex-scifm" target="_blank" class="project-card" data-cat="physics">
+      <span class="year-badge">2026</span>
+      <span class="project-tag">Scientific ML · Vertex AI · Neural Operators</span>
+      <div class="project-title">VertexSciFM — Physics Surrogate on Vertex AI</div>
+      <p class="project-desc">Production-grade surrogate modeling pipeline for 1D driven quantum dynamics (TDSE), operationalised on Google Vertex AI. Models trained: 1D U-Net and Fourier Neural Operator (FNO) — spectral convolution in Fourier space, learns the map (|ψ(x,t₀)|², V(x), laser params) → |ψ(x,t₁)|². Evaluation includes physics-aware metrics: density normalisation error, centre-of-mass observable error, and solver speedup. Full Vertex AI scaffold: custom training containers, Cloud Storage dataset, KFP pipeline, model registry, FastAPI serving, and active learning extensibility.</p>
+      <div class="tech-tags"><span class="tag">Fourier Neural Operator</span><span class="tag">U-Net</span><span class="tag">Google Vertex AI</span><span class="tag">KFP pipeline</span><span class="tag">Docker</span><span class="tag">TDSE surrogate</span><span class="tag">Active learning</span></div>
+    </a>
+
+    <!-- HelixCare -->
+    <a href="https://github.com/agaajaron/helixcare" target="_blank" class="project-card" data-cat="agent">
+      <span class="year-badge">2025</span>
+      <span class="project-tag">Healthcare AI · 8-Agent · A2A · HIPAA-aware</span>
+      <div class="project-title">HelixCare — Agentic Healthcare Operations</div>
+      <p class="project-desc">Secure multi-agent healthcare operations platform built on Agent-to-Agent (A2A) task delegation and MCP-style context providers. Eight specialist agents: MemberEngagement, Eligibility, PriorAuth, ProviderMatch, Claims, ClinicalSummariser, Compliance, and Orchestrator. MVP flow: MRI prior-authorisation end-to-end on synthetic data, returning a member-facing answer plus a structured Why Card JSON with cited sources and PHI scope declaration. HIPAA-aware audit log, Prometheus metrics, and OpenAPI contract throughout.</p>
+      <div class="tech-tags"><span class="tag">A2A protocol</span><span class="tag">MCP</span><span class="tag">RAG</span><span class="tag">HIPAA-aware</span><span class="tag">Why Card</span><span class="tag">Prometheus</span><span class="tag">OpenAPI</span></div>
+    </a>
+
+    <!-- RectifiedHR -->
+    <a href="https://github.com/agaajaron/rectifiedhr" target="_blank" class="project-card" data-cat="tool">
+      <span class="year-badge">2025</span>
+      <span class="project-tag">Generative AI · Diffusion · SDXL</span>
+      <div class="project-title">RectifiedHR — High-Res Diffusion Pipeline</div>
+      <p class="project-desc">Training-free high-resolution image generation pipeline for SDXL-compatible models. Implements RectifiedHR-style two-stage inference: mid-trajectory latent noise refresh and adaptive CFG via latent-energy measurement. Four baselines benchmarked (SDXL base-only, refiner, upscale, rectified). Evaluation suite: CLIPScore, LPIPS, Laplacian sharpness, and runtime. Full MLflow experiment tracking, YAML configs, and reproducible bash sweep scripts.</p>
+      <div class="tech-tags"><span class="tag">SDXL</span><span class="tag">Diffusers</span><span class="tag">Latent energy</span><span class="tag">MLflow</span><span class="tag">CLIPScore</span><span class="tag">LPIPS</span></div>
+    </a>
+
+    <!-- Mechanics ML -->
+    <a href="https://github.com/agaajaron/mechanics-ml-projects" target="_blank" class="project-card" data-cat="physics">
+      <span class="year-badge">2025</span>
+      <span class="project-tag">Classical Mechanics · System ID · Anomaly Detection</span>
+      <div class="project-title">ML on Classical Mechanics Systems</div>
+      <p class="project-desc">ML applied to two physics systems with configurable noise (white, pink, Brownian, impulse). Damped harmonic oscillator: RandomForest regression to infer ω₀ and ζ from noisy x(t)/v(t) trajectories; classification of underdamped/critical/overdamped regimes. Chaotic double pendulum: MLP next-step forecasting from history windows; prediction-error anomaly detection flags injected kicks above a percentile threshold. Reproducible SciPy simulation, noise robustness testing, and joblib model export.</p>
+      <div class="tech-tags"><span class="tag">RandomForest</span><span class="tag">MLP forecasting</span><span class="tag">Anomaly detection</span><span class="tag">SciPy ODE</span><span class="tag">System ID</span><span class="tag">Pink/Brownian noise</span></div>
+    </a>
+
+    <!-- LangChain NLP / GenAI -->
+    <a href="https://github.com/agaajaron/NLP-GenerativeAI-Langchain-RAG" target="_blank" class="project-card" data-cat="agent">
+      <span class="year-badge">2023–24</span>
+      <span class="project-tag">LangChain · RAG · Fine-tuning</span>
+      <div class="project-title">NLP, GenAI &amp; LangChain Projects</div>
+      <p class="project-desc">Four projects in one repo: Pandas DataFrame EDA agent (GPT-4 answers natural-language questions on tabular data); LangChain RAG DS assistant with FAISS vector store + SerpAPI fallback; Llama 2 7B fine-tuned on DialogSum via QLoRA (4-bit NF4 + LoRA adapters, SFTTrainer); conversational memory chatbot with LCEL and RunnableWithMessageHistory.</p>
+      <div class="tech-tags"><span class="tag">LangChain ≥0.2</span><span class="tag">LCEL</span><span class="tag">FAISS</span><span class="tag">QLoRA</span><span class="tag">Llama 2</span><span class="tag">GPT-4</span><span class="tag">PEFT / TRL</span></div>
+    </a>
+
+    <!-- Computer Vision -->
+    <a href="https://github.com/agaajaron/AI-ComputerVision" target="_blank" class="project-card" data-cat="data">
+      <span class="year-badge">2023</span>
+      <span class="project-tag">Computer Vision · Transfer Learning</span>
+      <div class="project-title">Computer Vision Projects</div>
+      <p class="project-desc">Collection of CV notebooks: MRI brain tumour classification via transfer learning; vehicle object detection with YOLOv5; Siamese network for one-shot similarity; food image classification; flower CNN with hyperparameter tuning; MNIST object detection; monkey species classifier. Covers the full modern CV stack from scratch CNNs to fine-tuned YOLO.</p>
+      <div class="tech-tags"><span class="tag">YOLOv5</span><span class="tag">Transfer learning</span><span class="tag">Siamese network</span><span class="tag">CNN</span><span class="tag">TensorFlow / Keras</span><span class="tag">MRI / medical CV</span></div>
+    </a>
+
+    <!-- Classic ML / Ensemble -->
+    <a href="https://github.com/agaajaron/Ensemble-Tree-Models-Projects" target="_blank" class="project-card" data-cat="data">
+      <span class="year-badge">2022</span>
+      <span class="project-tag">Classical ML · Cloud · DS</span>
+      <div class="project-title">DS / ML &amp; Cloud Projects</div>
+      <p class="project-desc">Ensemble tree models (Random Forest, XGBoost, Gradient Boosting), linear regression baselines in scikit-learn / Keras / TensorFlow, and cloud-deployed ML pipelines. Demonstrates the full DS workflow: EDA, feature engineering, model selection, evaluation, and deployment. Foundation work that underpins the production MLOps stack built later.</p>
+      <div class="tech-tags"><span class="tag">scikit-learn</span><span class="tag">XGBoost</span><span class="tag">TensorFlow</span><span class="tag">Keras</span><span class="tag">AWS</span><span class="tag">Cloud ML</span></div>
+    </a>
+
+    <!-- AMSE Journal -->
+    <a href="https://amse-journal.org" target="_blank" class="project-card" data-cat="journal">
+      <span class="year-badge">2025–26</span>
+      <span class="project-tag">Founder · Open-Access Journal</span>
+      <div class="project-title">AMSE Journal</div>
+      <p class="project-desc">Advances in Modern Science and Engineering — open-access peer-reviewed journal founded by Agnieszka Jaron. Bridges computational physics, applied ML, and engineering. Editorial board recruitment and Volume 1 submission system launching Q3 2026. Signals scientific community leadership beyond individual research.</p>
+      <div class="tech-tags"><span class="tag tag-amber">Founder / EIC</span><span class="tag">Open access</span><span class="tag">Peer review</span><span class="tag">amse-journal.org</span></div>
+    </a>
+
+    <!-- GPR G-code -->
+    <a href="https://github.com/agaajaron/gpr-gcode" target="_blank" class="project-card" data-cat="physics">
+      <span class="year-badge">2025</span>
+      <span class="project-tag">Gaussian Processes · CNC Metrology · Interactive</span>
+      <div class="project-title">GPR for G-code Surface Profiling</div>
+      <p class="project-desc">From-scratch Gaussian Process Regression explorer for CNC toolpath surface measurements. Implements RBF kernel, Cholesky decomposition, log marginal likelihood optimisation, and posterior inference entirely in JS. Four live diagnostic canvases — posterior mean ± 2σ, RBF kernel shape, LML curve, posterior std σ*(x). Six presets (Optimal, Oversmooth, Overfit, High Noise, Sparse, Dense) and interactive hyperparameter sliders for ℓ, σ_f, σ_n, and probe count. Directly supports the spindle error measurement patent work.</p>
+      <div class="tech-tags"><span class="tag">Gaussian Process</span><span class="tag">RBF kernel</span><span class="tag">Cholesky</span><span class="tag">Log marg. likelihood</span><span class="tag">CNC metrology</span><span class="tag">React</span></div>
+    </a>
+
+    <!-- Unpublished physics codes -->
+    <a href="mailto:ajaron@scicompqlab.com" class="project-card" data-cat="physics">
+      <span class="year-badge">2008–21</span>
+      <span class="project-tag">AMO &amp; Chemical Physics · HPC · Code on request</span>
+      <div class="project-title">Computational AMO &amp; Chemical Physics Codes</div>
+      <p class="project-desc">Unpublished HPC research codes developed over 13 years of funded AMO and chemical physics research. Includes TDSE solvers for strong-field ionisation and above-threshold processes, high-harmonic generation codes for molecular systems, non-perturbative few-body quantum dynamics solvers, and laser-driven molecular photoionisation implementations. Ran on NERSC and XSEDE national facilities. Partial repositories available; full code shared on request for research collaborations.</p>
+      <div class="tech-tags"><span class="tag">Fortran / C++</span><span class="tag">Python post-processing</span><span class="tag">TDSE</span><span class="tag">HHG</span><span class="tag">MPI / OpenMP</span><span class="tag">NERSC · XSEDE</span><span class="tag">Code on request</span></div>
+    </a>
+
+    <!-- Spindle Patents -->
+    <a href="/projects/patents" class="project-card" data-cat="patent">
+      <span class="year-badge">2026</span>
+      <span class="project-tag">USPTO Provisional · CNC Metrology · AR/VR Optics</span>
+      <div class="project-title">Patent Portfolio — 2 Filed, 1 Candidate</div>
+      <p class="project-desc">Two provisional USPTO filings: (1) natural surface texture as angular encoder via physics-constrained ML (VAE/PINN), eliminating the artefact mount; (2) active synchronous spindle error suppression via phase-locked motor current perturbations. Third patent candidate in preparation: EP-enhanced AR/VR waveguide grating inverse design using non-Hermitian exceptional point physics — higher-order EP sensitivity scaling (ε^(1/N)) applied to multi-layer stacked gratings is a novel, defensible claim.</p>
+      <div class="tech-tags"><span class="tag tag-amber">2 × USPTO provisional</span><span class="tag tag-amber">1 × in preparation</span><span class="tag">PINN / VAE</span><span class="tag">CNC metrology</span><span class="tag">Non-Hermitian EP</span><span class="tag">AR/VR gratings</span></div>
+    </a>
+
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- Research Arc -->
+<section id="research">
+  <p class="section-eyebrow">Background</p>
+  <h2>Research arc</h2>
+  <div class="research-list">
+    <div class="research-item">
+      <div class="research-year">2023–<br>present</div>
+      <div>
+        <div class="research-title">Physics-Informed AI &amp; Founder, SciCompQLab LLC</div>
+        <div class="research-sub">PINN solvers · Quantum ML · Scientific surrogate modeling · Production AI systems · NSF SBIR Phase I applicant</div>
+      </div>
+    </div>
+    <div class="research-item">
+      <div class="research-year">2021–<br>2023</div>
+      <div>
+        <div class="research-title">AI/ML Engineer — Production Systems</div>
+        <div class="research-sub">Contractor incl. Meta · MLOps · LLM fine-tuning · RLHF data pipelines · Computer vision · LangChain · Energy demand forecasting</div>
+      </div>
+    </div>
+    <div class="research-item">
+      <div class="research-year">2015–<br>2021</div>
+      <div>
+        <div class="research-title">Computational Physicist — AMO &amp; Chemical Physics</div>
+        <div class="research-sub">TDSE solvers for strong-field ionisation and attosecond dynamics · Molecular photoionisation · HPC on national facilities (NERSC, XSEDE) · $2M+ NSF/DoD competitive funding · Code: partial repositories available, full code on request</div>
+      </div>
+    </div>
+    <div class="research-item">
+      <div class="research-year">2008–<br>2015</div>
+      <div>
+        <div class="research-title">Research Scientist — Atomic, Molecular &amp; Optical Physics</div>
+        <div class="research-sub">High-harmonic generation · Above-threshold ionisation · Few-body quantum dynamics · Non-perturbative strong-field theory · Chemical physics of laser-driven molecular systems · 100+ publications · h-index 29 · 6,200+ citations</div>
+      </div>
+    </div>
+    <div class="research-item">
+      <div class="research-year">PhD</div>
+      <div>
+        <div class="research-title">PhD — Chemical Physics / AMO Physics</div>
+        <div class="research-sub">Theoretical and computational quantum dynamics · Strong-field processes in atoms and molecules · Laser–matter interaction at the quantum level</div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:2.5rem;display:flex;gap:1rem;flex-wrap:wrap">
+    <a href="/timeline" class="btn-secondary">Full interactive timeline →</a>
+    <a href="publications.html" class="btn-secondary">Publications list →</a>
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- About -->
+<section id="about">
+  <p class="section-eyebrow">About</p>
+  <h2>The rare combination<br>of both worlds.</h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>My background is in theoretical and computational <strong>atomic, molecular &amp; optical physics</strong> and chemical physics — solving the Time-Dependent Schrödinger Equation for laser-driven quantum systems, long before neural networks could do it. Over two decades that became <strong>100+ publications, h-index 29, and $2M+ in competitive research funding</strong>.</p>
+      <p>I crossed into production AI because the physics problems I cared about needed better tools. Now I build systems where the neural network <strong>knows it's solving a PDE</strong> — not just fitting a curve to data.</p>
+      <p>SciCompQLab is the thesis: a platform where scientific surrogate modeling ships as production software, not just a paper. I'm also founder of AMSE Journal — open-access scientific publishing for the next generation. Currently pursuing an <strong>MBA with a focus on AI product management</strong>.</p>
+    </div>
+    <div>
+      <a href="https://scicompqlab.com" class="about-link"><span>SciCompQLab LLC</span><span>scicompqlab.com ↗</span></a>
+      <div style="border-top:1px solid #1a5e38;padding:.85rem 0;display:flex;align-items:center;gap:10px;">
+        <span style="width:8px;height:8px;border-radius:50%;background:#4caf82;flex-shrink:0;animation:pulse-dot 2s infinite;"></span>
+        <span style="font-size:13px;color:#9FE1CB;font-weight:300;">Currently seeking <strong style="font-weight:400;color:#c8eedd;">Physics-Informed AI/ML</strong> roles, <strong style="font-weight:400;color:#c8eedd;">AI/ML Engineer</strong>, <strong style="font-weight:400;color:#c8eedd;">Agentic AI Engineer</strong>, or <strong style="font-weight:400;color:#c8eedd;">AI Strategist</strong> — also open to <strong style="font-weight:400;color:#c8eedd;">fractional CTO</strong> and <strong style="font-weight:400;color:#c8eedd;">technical co-founder</strong> roles at physics-AI startups</span>
+      </div>
+      <a href="https://github.com/agaajaron" class="about-link" target="_blank"><span>GitHub</span><span>github.com/agaajaron ↗</span></a>
+      <a href="https://linkedin.com/in/agnieszka-anna-jaron" class="about-link" target="_blank"><span>LinkedIn</span><span>linkedin.com/in/agnieszka-anna-jaron ↗</span></a>
+      <a href="https://amse-journal.org" class="about-link" target="_blank"><span>AMSE Journal — Founder</span><span>amse-journal.org ↗</span></a>
+      <a href="publications.html" class="about-link"><span>Publications — 100+, h-index 29</span><span>View list →</span></a>
+      <a href="/resume" class="about-link"><span>CV / Resume</span><span>Download PDF ↗</span></a>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="footer-name">Agnieszka Jaron, PhD · SciCompQLab LLC</div>
+  <div class="footer-links">
+    <a href="mailto:ajaron@scicompqlab.com">Contact</a>
+    <a href="https://github.com/agaajaron" target="_blank">GitHub</a>
+    <a href="https://linkedin.com/in/agnieszka-anna-jaron" target="_blank">LinkedIn</a>
+    <a href="https://scicompqlab.com">QLab</a>
+    <a href="publications.html">Publications</a>
+  </div>
+</footer>
+
+<script>
+/* ── Background wavefunction ── */
+(function(){
+  const c=document.getElementById('wave-canvas');
+  const ctx=c.getContext('2d');
+  let t=0,W,H;
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  window.addEventListener('resize',resize);resize();
+  const cols=['#4fc3f7','#1a7fa8','#4fc3f7','#0b5e7a'];
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(let m=0;m<4;m++){
+      const n=m+1,k=n*Math.PI/W,omega=k*k*0.5,amp=60-m*12,yBase=H*(0.2+m*0.2);
+      ctx.beginPath();ctx.strokeStyle=cols[m];ctx.lineWidth=1.1-m*0.18;ctx.globalAlpha=0.55-m*0.08;
+      for(let x=0;x<=W;x+=2){
+        const re=Math.sin(k*x)*Math.cos(omega*t),im=Math.sin(k*x)*Math.sin(omega*t);
+        const y=yBase-amp*(re*re+im*im);
+        x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    t+=0.018;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── Mini heatmap ── */
+(function(){
+  const c=document.getElementById('mini-canvas');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  let t=0;
+  function resize(){const r=c.parentElement.getBoundingClientRect();c.width=Math.max(r.width||360,200);c.height=200;}
+  resize();window.addEventListener('resize',resize);
+  function rdbu(v){
+    if(v<0.5){const f=v*2;return`rgb(${Math.round(40+f*180)},${Math.round(80+f*120)},${Math.round(180+f*60)})`;}
+    const f=(v-0.5)*2;return`rgb(${Math.round(220+f*35)},${Math.round(200-f*140)},${Math.round(240-f*200)})`;
+  }
+  function draw(){
+    const W=c.width,H=c.height,NX=80,NT=60,pw=W/NX,ph=H/NT;
+    for(let ix=0;ix<NX;ix++){for(let it=0;it<NT;it++){
+      const x=(ix/NX)*Math.PI,tau=(it/NT)*2*Math.PI+t;
+      const psi=Math.sin(x)*Math.cos(tau)+0.45*Math.sin(2*x)*Math.cos(4*tau+0.4);
+      ctx.fillStyle=rdbu(Math.min(1,Math.max(0,(psi*psi)/1.1)));
+      ctx.fillRect(ix*pw,it*ph,pw+1,ph+1);
+    }}
+    ctx.fillStyle='rgba(232,237,245,0.45)';ctx.font='10px JetBrains Mono,monospace';
+    ctx.fillText('x →',W-36,H-6);ctx.fillText('t ↓',6,14);
+    ctx.fillStyle='rgba(79,195,247,0.65)';ctx.font='11px serif';ctx.fillText('|ψ(x,t)|²',10,H-8);
+    t+=0.025;requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── Category filter ── */
+function filterCards(cat, btn){
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const grid=document.getElementById('project-grid');
+  const cards=grid.querySelectorAll('.project-card');
+  let anyVisible=false;
+  cards.forEach(card=>{
+    const show = cat==='all' || card.dataset.cat===cat;
+    if(show) anyVisible=true;
+    card.style.display = show ? (card.classList.contains('span2')?'grid':'block') : 'none';
+  });
+  grid.style.background = anyVisible ? 'var(--rule)' : 'transparent';
+}
+</script>
+</body>
+</html>
