@@ -1,6 +1,6 @@
 # Agnieszka Jaron, PhD — Portfolio
 
-Personal portfolio site for [ajaron.ml](https://ajaron.ml).
+Personal portfolio site for [ajaron-ml.com](https://ajaron-ml.com).
 
 Physics-informed AI · Quantum ML · Scientific Computing · Agentic AI · Founder, SciCompQLab LLC.
 
